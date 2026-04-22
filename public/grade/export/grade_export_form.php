@@ -80,6 +80,10 @@ class grade_export_form extends moodleform {
         if (!empty($features['simpleui'])) {
             $mform->setExpanded('options', false);
         }
+         
+        // Adding an Include group information in the export options
+        $mform->addElement('advcheckbox', 'export_group', get_string('exportgroup', 'grades'));       
+        $mform->setDefault('export_group', 1);
 
         $mform->addElement('advcheckbox', 'export_feedback', get_string('exportfeedback', 'grades'));
         $exportfeedback = isset($CFG->grade_export_exportfeedback) ? $CFG->grade_export_exportfeedback : 0;

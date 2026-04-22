@@ -36,6 +36,7 @@ abstract class grade_export {
 
     public $export_letters;  // export letters
     public $export_feedback; // export feedback
+    public $export_group;    // export group info   
     public $userkey;         // export using private user key
 
     public $updatedgradesonly; // only export updated grades
@@ -183,6 +184,10 @@ abstract class grade_export {
 
         if (isset($formdata->export_feedback)) {
             $this->export_feedback = $formdata->export_feedback;
+        }
+        
+        if (isset($formdata->export_group)) {
+            $this->export_group = $formdata->export_group;
         }
 
         if (isset($formdata->export_onlyactive)) {
@@ -433,6 +438,7 @@ abstract class grade_export {
                         'itemids'           => $itemidsparam,
                         'export_letters'    => $this->export_letters,
                         'export_feedback'   => $this->export_feedback,
+                        'export_group'      => $this->export_group,
                         'updatedgradesonly' => $updatedgradesonly,
                         'decimalpoints'     => $this->decimalpoints,
                         'export_onlyactive' => $this->onlyactive,

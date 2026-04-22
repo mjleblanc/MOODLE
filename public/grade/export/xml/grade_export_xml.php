@@ -113,6 +113,21 @@ class grade_export_xml extends grade_export {
                 // this column should be customizable to use either student id, idnumber, uesrname or email.
                 $useridnumber = self::xml_export_idnumber($user->idnumber);
                 fwrite($handle, "\t\t<student>{$useridnumber}</student>\n");
+                
+                // If Include group information in the export is check, we add a groups node
+                if ($this->export_group) {
+                    $user_groups = groups_get_all_groups($this->course->id, $user->id, 0, "g.name");
+                    if(!empty($user_groups)){
+                        fwrite($handle,  "\t\t<groups>\n");
+                        foreach($user_groups as $group => $g){
+                            fwrite($handle, "\t\t\t<group>{$g->name}</group>\n"); 
+                        }
+                        fwrite($handle,  "\t\t</groups>\n");
+                    }else{
+                        fwrite($handle,  "\t\t<groups/>\n");
+                    }
+                }
+
                 // Format and display the grade in the selected display type (real, letter, percentage).
                 if (is_array($this->displaytype)) {
                     // Grades display type came from the return of export_bulk_export_data() on grade publishing.

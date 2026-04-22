@@ -57,6 +57,20 @@ class grade_export_txt extends grade_export {
         $csvexport = new csv_export_writer($this->separator);
         $csvexport->set_filename($downloadfilename);
 
+        // If Include group information in the export is check, we add a group(s) column
+        if ($this->export_group) {
+            $group = new \stdClass();
+            $group->shortname = "groups";
+            $group->fullname = get_string('exportgroupcolname','grades');
+
+            // Added groups field with the rest and obtain the total longitude.
+            $size = array_push($profilefields, $group);
+            // Move Group into the first position.
+            for ($i = 0; $i < $size - 1; ++$i) {
+                array_push($profilefields, array_shift($profilefields));
+            }
+        }
+
         // Print names of all the fields
         $exporttitle = array();
         foreach ($profilefields as $field) {
@@ -92,7 +106,20 @@ class grade_export_txt extends grade_export {
             $user = $userdata->user;
 
             foreach ($profilefields as $field) {
-                $fieldvalue = grade_helper::get_user_field_value($user, $field);
+                // If Include group information in the export is check, 
+                // we add a list of all the student's groups, separated by commas
+                if ($this->export_group && $field->shortname=="groups") {
+                    $user_groups = groups_get_all_groups($this->course->id, $user->id, 0, "g.name");
+                    $group_list = array_map(function ($object) { return $object->name; }, $user_groups);
+                    if (!empty($group_list)) {
+                        $fieldvalue = implode(', ', $group_list);
+                    } else {
+                        // This student is not part of any group
+                        $fieldvalue = "";
+                    }
+                } else {
+                    $fieldvalue = grade_helper::get_user_field_value($user, $field);
+                }
                 $exportdata[] = $fieldvalue;
             }
             if (!$this->onlyactive) {
